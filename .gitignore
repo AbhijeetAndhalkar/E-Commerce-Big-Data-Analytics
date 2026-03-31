@@ -1,0 +1,12 @@
+# Python Environments & Cache
+spark_env/
+__pycache__/
+*.pyc
+
+# React Frontend
+frontend/node_modules/
+frontend/dist/
+.env
+
+# Data (Optional: Remove this line if you WANT the 42MB CSV on GitHub)
+# data/Online_Retail.csv
