@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+import os
+import shutil
+from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from src.pipeline import RetailPipeline
 
@@ -13,8 +15,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/")
+def read_root():
+    return {
+        "status": "online",
+        "message": "Retail Intelligence API is running! 🚀",
+        "next_steps": "Please open http://localhost:5173 in your browser to view the React Frontend UI."
+    }
+
 # --- Bootstrap the pipeline engine once at startup ---
 pipeline = RetailPipeline("data/Online_Retail.csv")
+
+@app.post("/api/upload")
+async def upload_file(file: UploadFile = File(...)):
+    """Accepts a CSV upload, saves it, and updates the pipeline engine."""
+    os.makedirs("data", exist_ok=True)
+    file_location = f"data/{file.filename}"
+    
+    # Save the physical file
+    with open(file_location, "wb+") as file_object:
+        shutil.copyfileobj(file.file, file_object)
+        
+    # Update the global pipeline parser to read from the new file
+    global pipeline
+    pipeline = RetailPipeline(file_location)
+    
+    return {"info": f"Dataset swapped to {file.filename} successfully."}
 
 @app.get("/api/dashboard")
 def get_dashboard():
